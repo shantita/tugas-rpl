@@ -10,6 +10,7 @@ import { MonthYearPicker } from "../components/MonthYearPicker";
 import { SummaryCard } from "../components/SummaryCard";
 import { AlertBox } from "../components/AlertBox";
 import { FormatRupiah, MonthNames } from "../utils/formatters";
+import { DownloadMonthlyReportCsv } from "../utils/exportCsv";
 import {
   TrendingUp,
   TrendingDown,
@@ -24,6 +25,7 @@ import {
   SlidersHorizontal,
   Scale,
   ShoppingBag,
+  Download,
 } from "lucide-react";
 import {
   Chart as ChartJS,
@@ -421,7 +423,7 @@ export const ReportsPage: React.FC = () => {
             Analisis arus kas masuk & keluar, perbandingan budget, dan rekomendasi penyesuaian bulan berikutnya.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <MonthYearPicker
             Month={month}
             Year={year}
@@ -430,6 +432,25 @@ export const ReportsPage: React.FC = () => {
               setYear(y);
             }}
           />
+          <button
+            type="button"
+            disabled={loading || !report}
+            onClick={() => {
+              if (!report) return;
+              DownloadMonthlyReportCsv({
+                MonthName: MonthNames[month - 1] || String(month),
+                Year: year,
+                Report: report,
+                CategoriesUsage: categoriesUsage,
+                Incomes: incomes,
+              });
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold shadow-sm shadow-emerald-600/20 transition-all"
+            title="Unduh ringkasan dan rincian laporan bulan ini dalam format CSV"
+          >
+            <Download className="w-4 h-4" />
+            <span>Unduh CSV</span>
+          </button>
         </div>
       </div>
 

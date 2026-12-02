@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const RegisterSchema = z.object({
-  Name: z.string().min(1, { message: "Nama wajib diisi" }),
+  Name: z.string().trim().min(1, { message: "Nama wajib diisi" }),
   Email: z.string().email({ message: "Format email tidak valid" }),
   Password: z.string().min(8, { message: "Password minimal 8 karakter" }),
 });
@@ -12,7 +12,7 @@ export const LoginSchema = z.object({
 });
 
 export const UpdateProfileSchema = z.object({
-  Name: z.string().min(1, { message: "Nama wajib diisi" }),
+  Name: z.string().trim().min(1, { message: "Nama wajib diisi" }),
 });
 
 export const ChangePasswordSchema = z.object({

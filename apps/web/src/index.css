@@ -7,6 +7,12 @@
     @apply bg-slate-50 text-slate-800 antialiased font-sans;
   }
 
+  /* Sembunyikan ikon intip password bawaan browser (Edge) agar tidak ganda dengan PasswordInput */
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none;
+  }
+
   /* Custom Modern Warm Scrollbar */
   ::-webkit-scrollbar {
     width: 7px;

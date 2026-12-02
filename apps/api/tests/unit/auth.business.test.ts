@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import {
   RegisterSchema,
   LoginSchema,
+  UpdateProfileSchema,
   ChangePasswordSchema,
 } from "../../src/validators/auth.validator";
 
@@ -116,6 +117,23 @@ describe("US-01: Unit Test Aturan Bisnis Autentikasi Mahasiswa", () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(result.error.errors[0].message).toBe("Password baru minimal 8 karakter");
+      }
+    });
+    it("menolak registrasi jika nama hanya berisi spasi kosong dan memangkas spasi berlebih", () => {
+      const whitespaceResult = RegisterSchema.safeParse({
+        Name: "   ",
+        Email: "budi@mahasiswa.ac.id",
+        Password: "password123",
+      });
+      expect(whitespaceResult.success).toBe(false);
+
+      const updateWhitespace = UpdateProfileSchema.safeParse({ Name: "   " });
+      expect(updateWhitespace.success).toBe(false);
+
+      const trimmedResult = UpdateProfileSchema.safeParse({ Name: "  Budi Santoso  " });
+      expect(trimmedResult.success).toBe(true);
+      if (trimmedResult.success) {
+        expect(trimmedResult.data.Name).toBe("Budi Santoso");
       }
     });
   });

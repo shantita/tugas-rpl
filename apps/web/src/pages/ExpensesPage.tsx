@@ -4,7 +4,7 @@ import { Expense, Category } from "@monthly-budgeting-app/shared";
 import { MonthYearPicker } from "../components/MonthYearPicker";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { AlertBox } from "../components/AlertBox";
-import { FormatRupiah, FormatDate } from "../utils/formatters";
+import { FormatRupiah, FormatDate, FormatDateInput } from "../utils/formatters";
 import { PlusCircle, Edit2, Trash2, TrendingDown, X, Search, Filter } from "lucide-react";
 
 export const ExpensesPage: React.FC = () => {
@@ -21,7 +21,7 @@ export const ExpensesPage: React.FC = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [categoryId, setCategoryId] = useState<string>("");
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(FormatDateInput());
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -90,7 +90,7 @@ export const ExpensesPage: React.FC = () => {
       setCategoryId(categories[0].Id.toString());
     }
     setAmount("");
-    setDate(new Date().toISOString().split("T")[0]);
+    setDate(FormatDateInput());
     setDescription("");
     setFormError(null);
     setModalOpen(true);
@@ -102,7 +102,7 @@ export const ExpensesPage: React.FC = () => {
     setOldExpenseAmount(expense.Amount);
     setCategoryId(expense.CategoryId.toString());
     setAmount(expense.Amount.toString());
-    const formattedDate = new Date(expense.Date).toISOString().split("T")[0];
+    const formattedDate = FormatDateInput(expense.Date);
     setDate(formattedDate);
     setDescription(expense.Description);
     setFormError(null);

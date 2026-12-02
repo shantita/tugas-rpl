@@ -4,6 +4,7 @@ import { BudgetSchema } from "../validators/budget.validator";
 import { PeriodQuerySchema } from "../validators/period.validator";
 import { HttpException } from "../middlewares/error.middleware";
 import { AuthenticatedRequest } from "../middlewares/auth.middleware";
+import { CategoryService } from "../services/category.service";
 import { Budget, BudgetType } from "@monthly-budgeting-app/shared";
 
 export class BudgetController {
@@ -116,13 +117,7 @@ export class BudgetController {
       const userId = req.User!.Id;
       const parsed = BudgetSchema.parse(req.body);
 
-      const category = await prisma.category.findUnique({
-        where: { Id: parsed.CategoryId },
-      });
-
-      if (!category) {
-        throw new HttpException(400, "Kategori yang dipilih tidak valid");
-      }
+      await CategoryService.FindAccessibleCategory(parsed.CategoryId, userId);
 
       const isFixed = parsed.Type === BudgetType.FIXED;
       const budgetMonth = isFixed ? 0 : parsed.Month;
@@ -248,13 +243,7 @@ export class BudgetController {
         throw new HttpException(404, "Data anggaran tidak ditemukan");
       }
 
-      const category = await prisma.category.findUnique({
-        where: { Id: parsed.CategoryId },
-      });
-
-      if (!category) {
-        throw new HttpException(400, "Kategori yang dipilih tidak valid");
-      }
+      await CategoryService.FindAccessibleCategory(parsed.CategoryId, userId);
 
       const isFixed = parsed.Type === BudgetType.FIXED;
       const budgetMonth = isFixed ? 0 : parsed.Month;

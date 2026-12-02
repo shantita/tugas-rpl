@@ -4,7 +4,7 @@ import { Income } from "@monthly-budgeting-app/shared";
 import { MonthYearPicker } from "../components/MonthYearPicker";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { AlertBox } from "../components/AlertBox";
-import { FormatRupiah, FormatDate } from "../utils/formatters";
+import { FormatRupiah, FormatDate, FormatDateInput } from "../utils/formatters";
 import {
   PlusCircle,
   Edit2,
@@ -58,7 +58,7 @@ export const IncomesPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(FormatDateInput());
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -93,7 +93,7 @@ export const IncomesPage: React.FC = () => {
   const handleOpenAddModal = () => {
     setEditingId(null);
     setAmount("");
-    setDate(new Date().toISOString().split("T")[0]);
+    setDate(FormatDateInput());
     setDescription("");
     setFormType("FIXED");
     setFormError(null);
@@ -103,7 +103,7 @@ export const IncomesPage: React.FC = () => {
   const handleOpenEditModal = (income: Income) => {
     setEditingId(income.Id);
     setAmount(income.Amount.toString());
-    const formattedDate = new Date(income.Date).toISOString().split("T")[0];
+    const formattedDate = FormatDateInput(income.Date);
     setDate(formattedDate);
     const parsed = parseIncomeDescription(income.Description);
     setFormType(parsed.type);

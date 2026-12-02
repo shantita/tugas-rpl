@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { BudgetSchema } from "../../src/validators/budget.validator";
 import { CalculationService } from "../../src/services/calculation.service";
+import { CategoryService } from "../../src/services/category.service";
 import { BudgetStatus, BudgetStatusLabels } from "@monthly-budgeting-app/shared";
 
 describe("US-04: Unit Test Aturan Bisnis Anggaran & Ambang Batas Status", () => {
@@ -127,6 +128,18 @@ describe("US-04: Unit Test Aturan Bisnis Anggaran & Ambang Batas Status", () => 
     it("memunculkan pesan peringatan saat mencapai status EXCEEDED (>= 100%)", () => {
       const msgExceeded = CalculationService.GetWarningMessage(BudgetStatus.EXCEEDED, "Transportasi", 115);
       expect(msgExceeded).toBe("Perhatian! Penggunaan budget Transportasi telah melebihi batas (115%).");
+    });
+  });
+
+  describe("Aturan Hak Akses Kategori Kustom (Isolasi User)", () => {
+    it("mengizinkan kategori bawaan sistem (UserId = null) dan kategori milik user sendiri", () => {
+      expect(CategoryService.IsCategoryAccessibleToUser({ UserId: null }, 10)).toBe(true);
+      expect(CategoryService.IsCategoryAccessibleToUser({ UserId: 10 }, 10)).toBe(true);
+    });
+
+    it("menolak kategori yang tidak ditemukan atau milik user lain", () => {
+      expect(CategoryService.IsCategoryAccessibleToUser(null, 10)).toBe(false);
+      expect(CategoryService.IsCategoryAccessibleToUser({ UserId: 99 }, 10)).toBe(false);
     });
   });
 });

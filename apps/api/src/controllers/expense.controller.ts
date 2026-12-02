@@ -4,6 +4,7 @@ import { ExpenseSchema } from "../validators/expense.validator";
 import { PeriodQuerySchema } from "../validators/period.validator";
 import { HttpException } from "../middlewares/error.middleware";
 import { AuthenticatedRequest } from "../middlewares/auth.middleware";
+import { CategoryService } from "../services/category.service";
 import { Expense } from "@monthly-budgeting-app/shared";
 
 export class ExpenseController {
@@ -104,13 +105,7 @@ export class ExpenseController {
       const userId = req.User!.Id;
       const parsed = ExpenseSchema.parse(req.body);
 
-      const category = await prisma.category.findUnique({
-        where: { Id: parsed.CategoryId },
-      });
-
-      if (!category) {
-        throw new HttpException(400, "Kategori yang dipilih tidak valid");
-      }
+      await CategoryService.FindAccessibleCategory(parsed.CategoryId, userId);
 
       const expense = await prisma.expense.create({
         data: {
@@ -165,13 +160,7 @@ export class ExpenseController {
         throw new HttpException(404, "Data pengeluaran tidak ditemukan");
       }
 
-      const category = await prisma.category.findUnique({
-        where: { Id: parsed.CategoryId },
-      });
-
-      if (!category) {
-        throw new HttpException(400, "Kategori yang dipilih tidak valid");
-      }
+      await CategoryService.FindAccessibleCategory(parsed.CategoryId, userId);
 
       const updated = await prisma.expense.update({
         where: { Id: id },
