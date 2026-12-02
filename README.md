@@ -110,6 +110,7 @@ Dokumen analisis dan spesifikasi tugas Rekayasa Perangkat Lunak (RPL) dapat diak
 | [project_spec.md](catatan_dan_video/project_spec.md) | Spesifikasi teknis sistem, arsitektur, dan entitas data |
 | [user_stories_mvp.md](catatan_dan_video/user_stories_mvp.md) | 5 User Story inti MVP beserta Acceptance Criteria teruji |
 | [video_demo.md](catatan_dan_video/video_demo.md) | Tautan rekaman video demonstrasi aplikasi web |
+| [arsitektur_kode.md](catatan_dan_video/arsitektur_kode.md) | Penjelasan arsitektur kode, struktur folder, dan alasan desain |
 | [laporan_tugas_p11.md](catatan_dan_video/laporan_tugas_p11.md) | **Laporan Praktikum P11:** CI/CD Quality Gate & 200 Unit Tests |
 
 ---
