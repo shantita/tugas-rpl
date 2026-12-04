@@ -5,6 +5,8 @@
 @layer base {
   body {
     @apply bg-slate-50 text-slate-800 antialiased font-sans;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 
   /* Sembunyikan ikon intip password bawaan browser (Edge) agar tidak ganda dengan PasswordInput */
