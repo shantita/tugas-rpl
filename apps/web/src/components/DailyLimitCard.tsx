@@ -129,7 +129,7 @@ export const DailyLimitCard: React.FC<DailyLimitCardProps> = ({ Item, Balance, T
 
   return (
     <div
-      className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${theme.gradient} border ${theme.cardBorder} p-6 sm:p-8 text-white shadow-2xl transition-all duration-700`}
+      className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${theme.gradient} border ${theme.cardBorder} p-4 sm:p-8 text-white shadow-2xl transition-all duration-700`}
     >
       {/* BACKGROUND CARTOON SCENERY & PARTICLES */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
@@ -328,8 +328,8 @@ export const DailyLimitCard: React.FC<DailyLimitCardProps> = ({ Item, Balance, T
               <p className="text-xs uppercase tracking-wider font-bold text-white/70 mb-1">
                 Batas Belanja yang Disarankan
               </p>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow-md">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow-md break-words">
                   {FormatRupiah(Item.DailyLimit)}
                 </span>
                 <span className={`text-base sm:text-lg font-bold ${theme.accentColor}`}>/ hari</span>
@@ -351,9 +351,9 @@ export const DailyLimitCard: React.FC<DailyLimitCardProps> = ({ Item, Balance, T
             {/* Mini Budget Health / Progress Indicator */}
             {Item.BudgetAmount > 0 && (
               <div className="bg-black/20 backdrop-blur-md p-3.5 rounded-2xl border border-white/10 space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-semibold">
                   <span className="text-white/75">Kesehatan Sisa Anggaran</span>
-                  <span className={theme.accentColor}>
+                  <span className={`${theme.accentColor} break-words`}>
                     {remainingPercent}% Sisa ({FormatRupiah(Item.RemainingBudget)})
                   </span>
                 </div>
@@ -373,26 +373,26 @@ export const DailyLimitCard: React.FC<DailyLimitCardProps> = ({ Item, Balance, T
             )}
 
             {/* STAT CARDS: Sisa Hari & Sisa Anggaran */}
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-black/20 backdrop-blur-md border border-white/10 hover:border-white/20 transition-all">
-                <div className="p-2.5 rounded-xl bg-white/10 text-white">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-black/20 backdrop-blur-md border border-white/10 hover:border-white/20 transition-all min-w-0">
+                <div className="p-2.5 rounded-xl bg-white/10 text-white shrink-0">
                   <Calendar className="w-5 h-5 text-sky-300" />
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-xs text-white/60 font-medium">Sisa Hari</p>
-                  <p className="text-base sm:text-lg font-extrabold text-white">
+                  <p className="text-base sm:text-lg font-extrabold text-white break-words">
                     {Item.RemainingDays} Hari
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-black/20 backdrop-blur-md border border-white/10 hover:border-white/20 transition-all">
-                <div className="p-2.5 rounded-xl bg-white/10 text-white">
+              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-black/20 backdrop-blur-md border border-white/10 hover:border-white/20 transition-all min-w-0">
+                <div className="p-2.5 rounded-xl bg-white/10 text-white shrink-0">
                   <Wallet className="w-5 h-5 text-emerald-300" />
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="text-xs text-white/60 font-medium">Sisa Anggaran</p>
-                  <p className="text-base sm:text-lg font-extrabold text-white truncate max-w-[130px] sm:max-w-none">
+                  <p className="text-base sm:text-lg font-extrabold text-white break-words">
                     {FormatRupiah(Item.RemainingBudget)}
                   </p>
                 </div>

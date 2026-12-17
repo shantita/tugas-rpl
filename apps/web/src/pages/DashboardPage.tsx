@@ -5,6 +5,8 @@ import {
   DashboardSummary,
   CategoryUsage,
   DailyLimitResponse,
+  DailyLimitItem,
+  DailyLimitStatus,
   BudgetStatus,
   BudgetType,
 } from "@monthly-budgeting-app/shared";
@@ -37,6 +39,7 @@ export const DashboardPage: React.FC = () => {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [categories, setCategories] = useState<CategoryUsage[]>([]);
   const [dailyLimit, setDailyLimit] = useState<DailyLimitResponse | null>(null);
+  const [systemCategoryIds, setSystemCategoryIds] = useState<Set<number> | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,13 +71,23 @@ export const DashboardPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [sumRes, catRes, dlRes] = await Promise.all([
+      const [sumRes, catRes, dlRes, masterCatRes] = await Promise.all([
         ApiService.GetSummary(month, year),
         ApiService.GetCategoriesUsage(month, year),
         ApiService.GetDailyLimit(month, year),
+        ApiService.GetCategories().catch(() => ({ Data: null })),
       ]);
 
       if (sumRes.Data) setSummary(sumRes.Data);
+      if (masterCatRes.Data) {
+        setSystemCategoryIds(
+          new Set(
+            masterCatRes.Data
+              .filter((cat) => cat.UserId === null || cat.UserId === undefined)
+              .map((cat) => cat.Id)
+          )
+        );
+      }
       if (catRes.Data) {
         setCategories(catRes.Data);
         // Otomatis buka popup notifikasi saat pertama kali data termuat / setelah refresh / login jika ada budget yang mendekati atau habis
@@ -103,6 +116,54 @@ export const DashboardPage: React.FC = () => {
   const warningCategories = categories.filter(
     (c) => (c.Status === BudgetStatus.NEAR_LIMIT || c.Status === BudgetStatus.EXCEEDED) && c.WarningMessage
   );
+
+  const dailyLimitByCategory = new Map<number, DailyLimitItem>(
+    (dailyLimit?.Categories || [])
+      .filter((item): item is DailyLimitItem & { CategoryId: number } => item.CategoryId !== undefined)
+      .map((item) => [item.CategoryId, item])
+  );
+
+  const DAILY_LIMIT_CATEGORY_NAMES = new Set([
+    "makanan & minuman",
+    "makanan",
+    "transportasi",
+    "hiburan & hobi",
+    "hiburan",
+    "lainnya",
+  ]);
+
+  const shouldShowCategoryDailyLimit = (category: CategoryUsage): boolean => {
+    if (systemCategoryIds && !systemCategoryIds.has(category.CategoryId)) {
+      return false;
+    }
+    return DAILY_LIMIT_CATEGORY_NAMES.has(category.CategoryName.trim().toLowerCase());
+  };
+
+  const getDailyLimitStatusNote = (item: DailyLimitItem): { label: string; badgeClass: string } => {
+    const statusMap: Record<DailyLimitStatus, { label: string; badgeClass: string }> = {
+      [DailyLimitStatus.NORMAL]: {
+        label: `${item.RemainingDays} hari tersisa`,
+        badgeClass: "bg-orange-50 text-orange-700 border-orange-200/80",
+      },
+      [DailyLimitStatus.BUDGET_EMPTY]: {
+        label: "Anggaran habis",
+        badgeClass: "bg-amber-50 text-amber-700 border-amber-200/80",
+      },
+      [DailyLimitStatus.BUDGET_EXCEEDED]: {
+        label: "Melebihi batas",
+        badgeClass: "bg-rose-50 text-rose-700 border-rose-200/80",
+      },
+      [DailyLimitStatus.PERIOD_ENDED]: {
+        label: "Periode berakhir",
+        badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
+      },
+      [DailyLimitStatus.NO_BUDGET]: {
+        label: "Belum ada budget",
+        badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
+      },
+    };
+    return statusMap[item.Status];
+  };
 
   return (
     <div className="space-y-6">
@@ -288,53 +349,73 @@ export const DashboardPage: React.FC = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {categories.map((c) => (
-              <div
-                key={c.CategoryId}
-                className="p-4 rounded-xl border border-slate-100 hover:border-slate-300 bg-slate-50/50 transition-all space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900 text-sm">{c.CategoryName}</span>
-                    {c.BudgetType === BudgetType.FIXED ? (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
-                        Tetap
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">
-                        Tidak Tetap
-                      </span>
-                    )}
+            {categories.map((c) => {
+              const catDailyLimit = shouldShowCategoryDailyLimit(c)
+                ? dailyLimitByCategory.get(c.CategoryId)
+                : undefined;
+              const dailyNote = catDailyLimit ? getDailyLimitStatusNote(catDailyLimit) : null;
+
+              return (
+                <div
+                  key={c.CategoryId}
+                  className="p-4 rounded-xl border border-slate-100 hover:border-slate-300 bg-slate-50/50 transition-all space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-slate-900 text-sm">{c.CategoryName}</span>
+                      {c.BudgetType === BudgetType.FIXED ? (
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
+                          Tetap
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">
+                          Tidak Tetap
+                        </span>
+                      )}
+                    </div>
+                    <StatusBadge Status={c.Status} RemainingBudget={c.RemainingBudget} />
                   </div>
-                  <StatusBadge Status={c.Status} RemainingBudget={c.RemainingBudget} />
+                  <BudgetProgressBar Percentage={c.UsagePercentage} Status={c.Status} />
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-slate-500 font-medium pt-1">
+                    <span className="min-w-0 break-words">
+                      Sisa:{" "}
+                      <strong
+                        className={
+                          c.RemainingBudget < 0
+                            ? "text-rose-600 font-bold"
+                            : c.RemainingBudget === 0
+                            ? "text-amber-600 font-bold"
+                            : "text-emerald-700 font-bold"
+                        }
+                      >
+                        {FormatRupiah(c.RemainingBudget)}
+                      </strong>{" "}
+                      <span className="text-slate-400">/ Anggaran {FormatRupiah(c.BudgetAmount)}</span>
+                    </span>
+                    <span className="font-semibold text-slate-700 shrink-0">
+                      {c.RemainingBudget < 0
+                        ? `Melebihi anggaran (${Math.round(c.UsagePercentage - 100)}%)`
+                        : c.RemainingBudget === 0
+                        ? "Batas anggaran (100%)"
+                        : `${Math.round(100 - c.UsagePercentage)}% sisa`}
+                    </span>
+                  </div>
+                  {catDailyLimit && dailyNote && (
+                    <div className="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-slate-500 font-medium break-words">
+                        Batas Harian:{" "}
+                        <strong className="text-slate-900 font-bold">
+                          {FormatRupiah(catDailyLimit.DailyLimit)} / hari
+                        </strong>
+                      </span>
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${dailyNote.badgeClass}`}>
+                        {dailyNote.label}
+                      </span>
+                    </div>
+                  )}
                 </div>
-                <BudgetProgressBar Percentage={c.UsagePercentage} Status={c.Status} />
-                <div className="flex items-center justify-between text-xs text-slate-500 font-medium pt-1">
-                  <span>
-                    Sisa:{" "}
-                    <strong
-                      className={
-                        c.RemainingBudget < 0
-                          ? "text-rose-600 font-bold"
-                          : c.RemainingBudget === 0
-                          ? "text-amber-600 font-bold"
-                          : "text-emerald-700 font-bold"
-                      }
-                    >
-                      {FormatRupiah(c.RemainingBudget)}
-                    </strong>{" "}
-                    <span className="text-slate-400">/ Anggaran {FormatRupiah(c.BudgetAmount)}</span>
-                  </span>
-                  <span className="font-semibold text-slate-700">
-                    {c.RemainingBudget < 0
-                      ? `Melebihi anggaran (${Math.round(c.UsagePercentage - 100)}%)`
-                      : c.RemainingBudget === 0
-                      ? "Batas anggaran (100%)"
-                      : `${Math.round(100 - c.UsagePercentage)}% sisa`}
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
