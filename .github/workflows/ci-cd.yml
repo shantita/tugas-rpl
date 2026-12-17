@@ -1,0 +1,110 @@
+name: BudCat CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - v1.0_dev
+      - v1.1
+      - main
+  pull_request:
+    branches:
+      - v1.0_dev
+      - v1.1
+      - main
+  workflow_dispatch:
+
+jobs:
+  unit-test:
+    name: "1. Unit Test (Vitest)"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npm run prisma:generate
+
+      - name: Build shared package
+        run: npm run build --workspace=@monthly-budgeting-app/shared
+
+      - name: Run Unit Tests
+        run: npm run test:unit
+
+  build:
+    name: "2. Auto Build (Shared, API, Web)"
+    needs: unit-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npm run prisma:generate
+
+      - name: Build all workspaces
+        run: npm run build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: budcat-build-${{ github.ref_name }}
+          path: |
+            packages/shared/dist
+            apps/api/dist
+            apps/web/dist
+          retention-days: 7
+
+  deploy:
+    name: "3. Deploy (${{ github.ref_name == 'v1.0_dev' && 'Staging' || 'Live Production' }})"
+    needs: build
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name == 'v1.0_dev' && 'staging' || 'production' }}
+      url: https://tugas-rpl-chi.vercel.app
+
+    steps:
+      - name: Trigger Vercel Deploy Hook (if configured)
+        env:
+          HOOK_STAGING: ${{ secrets.VERCEL_DEPLOY_HOOK_STAGING }}
+          HOOK_PROD: ${{ secrets.VERCEL_DEPLOY_HOOK_PROD }}
+          HOOK_DEFAULT: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ "${{ github.ref_name }}" = "v1.0_dev" ] && [ -n "$HOOK_STAGING" ]; then
+            echo "Deploying branch v1.0_dev to Vercel Staging/Preview..."
+            curl -f -X POST "$HOOK_STAGING"
+          elif [ "${{ github.ref_name }}" != "v1.0_dev" ] && [ -n "$HOOK_PROD" ]; then
+            echo "Deploying branch ${{ github.ref_name }} to Vercel Production..."
+            curl -f -X POST "$HOOK_PROD"
+          elif [ -n "$HOOK_DEFAULT" ]; then
+            echo "Triggering Vercel Deploy Hook for ${{ github.ref_name }}..."
+            curl -f -X POST "$HOOK_DEFAULT"
+          else
+            echo "Vercel Git Integration menangani deployment otomatis untuk branch '${{ github.ref_name }}' setelah CI check lulus."
+          fi
+
+      - name: Verify Live Deployment Status
+        run: |
+          echo "Quality Gate Lulus (Unit Test Hijau -> Auto Build Sukses -> Siap Live/Testing)."
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://tugas-rpl-chi.vercel.app || echo "000")
+          echo "HTTP status https://tugas-rpl-chi.vercel.app => $STATUS"
