@@ -16,6 +16,7 @@ export const app = express();
 const clientUrl = process.env.CLIENT_URL;
 const allowedOrigins = [
   clientUrl,
+  "https://budcat.vercel.app",
   "https://tugas-rpl-chi.vercel.app",
   "http://localhost:3000",
   "http://127.0.0.1:3000",

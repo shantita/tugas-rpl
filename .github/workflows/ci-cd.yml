@@ -81,7 +81,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: ${{ github.ref_name == 'v1.0_dev' && 'staging' || 'production' }}
-      url: https://tugas-rpl-chi.vercel.app
+      url: https://budcat.vercel.app
 
     steps:
       - name: Trigger Vercel Deploy Hook (if configured)
@@ -106,5 +106,5 @@ jobs:
       - name: Verify Live Deployment Status
         run: |
           echo "Quality Gate Lulus (Unit Test Hijau -> Auto Build Sukses -> Siap Live/Testing)."
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://tugas-rpl-chi.vercel.app || echo "000")
-          echo "HTTP status https://tugas-rpl-chi.vercel.app => $STATUS"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://budcat.vercel.app || echo "000")
+          echo "HTTP status https://budcat.vercel.app => $STATUS"

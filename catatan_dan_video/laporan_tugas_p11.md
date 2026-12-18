@@ -2,39 +2,41 @@
 
 ## 1. Struktur Branching Strategy
 
-Sesuai instruksi tugas, repositori mengadopsi 3 branch utama:
-- **`v1.0` (Production Baseline):** Versi rilis awal yang sudah stabil dan berjalan di server live.
-- **`v1.0_dev` (Development & Quality Gate):** Branch pengerjaan fitur baru / perbaikan bug. Di branch ini seluruh 200 Unit Test (UT) diuji coba dalam kondisi *FAILED* dan *PASSED*.
-- **`v1.1` (Next Release):** Versi rilis berikutnya setelah seluruh pengujian di `v1.0_dev` lulus 100% (All Passed Hijau) dan proses build berhasil.
+Repositori mengadopsi percabangan sesuai alur rilis dan pengujian:
+- **`v1.0` (Production Baseline):** Versi rilis awal yang stabil.
+- **`v1.0_dev` (Development & Staging Quality Gate):** Branch pengerjaan fitur baru, perbaikan bug, serta simulasi pipeline GitHub Actions (*FAILED* dan *PASSED*).
+- **`v1.1` (Release Baseline P11):** Versi rilis setelah seluruh pengujian awal Tugas P11 di `v1.0_dev` lulus 100% (All Passed Hijau).
+- **`main` (Live Production):** Branch utama yang terhubung ke Vercel (`https://budcat.vercel.app/`).
 
 ---
 
-## 2. Simulasi Quality Gate CI/CD: 200 Unit Tests
+## 2. Alur GitHub Actions CI/CD & Simulasi Quality Gate
 
-### A. Kondisi FAILED (Sengaja Dibuat Gagal / Merah)
-- **Tindakan:** Mengatur simulasi kesalahan logika kalkulasi pada unit test.
-- **Hasil:** `1 failed | 199 passed (200 total tests)`.
+Pipeline otomatis dijalankan oleh GitHub Actions (`.github/workflows/ci-cd.yml`) setiap kali terdapat `push` atau `pull_request` ke `v1.0_dev`, `v1.1`, dan `main`, dengan 3 tahap berurutan:
+1. **`1. Unit Test (Vitest)`** — menjalankan seluruh rangkaian unit test (`203 UT` across 7 file test).
+2. **`2. Auto Build (Shared, API, Web)`** — berjalan **hanya jika** unit test lulus 100% (`needs: unit-test`).
+3. **`3. Deploy (Staging / Live Production)`** — berjalan **hanya jika** build sukses (`needs: build`), lalu memicu **Vercel Deploy Hook** (`VERCEL_DEPLOY_HOOK_STAGING` / `VERCEL_DEPLOY_HOOK_PROD`) dan memverifikasi status live aplikasi.
+
+### A. Kondisi FAILED (Simulasi Bug / Merah)
+- **Tindakan:** Mengatur simulasi kesalahan logika kalkulasi pada unit test di branch `v1.0_dev` (Run `#3`).
+- **Hasil:** `1 failed | 199 passed` — Job `1. Unit Test (Vitest)` berstatus **Failure (Merah)**.
 - **Efek pada Alur CI/CD:**
-  1. Pipeline CI/CD **otomatis dibatalkan (Abort / Broken Build)**.
-  2. Proses Auto-Build & Deploy ke server produksi **DIBLOKIR**.
-  3. Aplikasi di server Live **TETAP AMAN** dan tidak mengalami down/kerusakan, karena sistem otomatis mencegah kode bermasalah masuk ke production.
+  1. Pipeline CI/CD **otomatis berhenti** pada tahap Unit Test.
+  2. Job `2. Auto Build` dan `3. Deploy` **otomatis dibatalkan (*Skipped / Blocked*)**.
+  3. Aplikasi live di server produksi **tetap aman** karena kode bermasalah dicegah masuk ke build dan deployment.
 - **Bukti Screenshot:**
-  - File: `catatan_dan_video/screenshots_p11/screenshot_1_failed_red.png`
+  - GitHub Actions Run #3 (Failed & Blocked): `catatan_dan_video/screenshots_p11/screenshot_2_github_actions_failed.png`
 
 ---
 
-### B. Kondisi PASSED (All Hijau & Auto Build Live)
-- **Tindakan:** Memperbaiki logika kalkulasi sehingga seluruh pengujian valid.
-- **Hasil:** `7 passed (7 files) | 200 passed (200 total tests &bull; 100% Success)`.
+### B. Kondisi PASSED (All Hijau -> Auto Build -> Auto Deploy Vercel)
+- **Tindakan:** Memperbaiki unit test dan menyambungkan Deploy Hook Vercel di GitHub Secrets (`VERCEL_DEPLOY_HOOK_PROD` & `VERCEL_DEPLOY_HOOK_STAGING`).
+- **Hasil:** `7 passed (7 files) | 203 passed (203 total tests • 100% Success)`.
 - **Efek pada Alur CI/CD:**
-  1. Quality Gate CI/CD memberikan status **GREEN / PASSED**.
-  2. Proses **Auto-Build** (Shared, API, Web Bundler) langsung dieksekusi secara otomatis.
-  3. Aplikasi berhasil di-deploy ke status **Live** dan siap untuk dilakukan pengujian tahap berikutnya.
+  1. Job `1. Unit Test (Vitest)` berstatus **Passed (Hijau)**.
+  2. Job `2. Auto Build (Shared, API, Web)` otomatis membangun seluruh workspace dan mengunggah artefak build.
+  3. Job `3. Deploy` otomatis memicu **Vercel Deploy Hook** sehingga deployment baru di Vercel (`Production` untuk `main` dan `Preview` untuk `v1.0_dev`) berstatus **Ready** dan live di [`https://budcat.vercel.app/`](https://budcat.vercel.app/).
 - **Bukti Screenshot:**
-  - File Unit Test Passed: `catatan_dan_video/screenshots_p11/screenshot_2_passed_green.png`
-  - File Pipeline Auto-Build & Live: `catatan_dan_video/screenshots_p11/screenshot_3_build_live.png`
-
----
-
-## 3. Promosi Rilis ke Branch `v1.1`
-Setelah seluruh pengujian di `v1.0_dev` terverifikasi hijau dan lulus build, kode resmi dipromosikan (merged) ke branch **`v1.1`** dan di-push ke GitHub remote repository.
+  - Daftar Riwayat Run GitHub Actions: `catatan_dan_video/screenshots_p11/screenshot_1_github_actions_list.png`
+  - GitHub Actions Run #9 (Passed -> Auto Build -> Auto Deploy Vercel): `catatan_dan_video/screenshots_p11/screenshot_3_github_actions_passed.png`
+  - Dashboard Deployments Vercel (Ready via Deploy Hook): `catatan_dan_video/screenshots_p11/screenshot_4_vercel_deployments.png`
