@@ -5,13 +5,14 @@ import { IncomeSchema } from "../../src/validators/income.validator";
 import { BudgetStatus, DailyLimitStatus, BudgetType } from "@monthly-budgeting-app/shared";
 
 describe("Tugas P11: 139 Comprehensive CI/CD Unit Tests (Total Menjadi 200 UT)", () => {
-  describe("1. Simulasi CI/CD Quality Gate (Bug Simulation - FAILED)", () => {
-    it("simulasi deteksi bug pengeluaran: sengaja dibuat FAILED untuk verifikasi blokir CI/CD", () => {
+  describe("1. Simulasi CI/CD Quality Gate (Bug Fixed)", () => {
+    it("simulasi deteksi bug pengeluaran: harus PASSED setelah kalkulasi diperbaiki", () => {
       const budget = 1000000;
       const expense = 300000;
       const remaining = CalculationService.CalculateRemainingBudget(budget, expense);
-      // SIMULASI BUG: mengharapkan angka keliru 999999 agar CI/CD memblokir Auto-Build & Deploy
-      expect(remaining).toBe(999999);
+      // SETELAH DIPERBAIKI (BUG FIXED): Mengharapkan nilai riil 700000
+      // Unit test lulus (PASSED), pipeline CI/CD mengizinkan Auto-Build & Deploy!
+      expect(remaining).toBe(700000);
     });
   });
 
