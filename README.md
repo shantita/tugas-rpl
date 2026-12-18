@@ -116,23 +116,28 @@ Dokumen analisis dan spesifikasi tugas Rekayasa Perangkat Lunak (RPL) dapat diak
 
 ---
 
-## Tugas P11: CI/CD & Automated Testing (200 UT)
+## Tugas P11: CI/CD & Automated Testing (GitHub Actions + Vercel)
 
-Proyek ini telah mengimplementasikan pipeline pengujian otomatis (*Automated Testing*) sebanyak **200 Unit Test** dengan strategi percabangan Git:
+Proyek ini telah mengimplementasikan pipeline **CI/CD otomatis** melalui [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) yang menjalankan seluruh **203 Unit Test** (`Vitest`) dengan strategi percabangan Git:
 - **`v1.0`**: Versi baseline stabil awal.
-- **`v1.0_dev`**: Branch pengembangan fitur & perbaikan bug (*under testing*).
-- **`v1.1`**: Versi rilis baru setelah seluruh 200 pengujian lulus hijau.
+- **`v1.0_dev`**: Branch pengembangan fitur, perbaikan bug, serta staging pipeline (*under testing*).
+- **`v1.1`**: Versi rilis P11 setelah seluruh pengujian awal lulus hijau.
+- **`main`**: Branch produksi utama yang live di [`https://budcat.vercel.app/`](https://budcat.vercel.app/).
 
-### Hasil Simulasi Quality Gate:
-1. 🔴 **Simulasi Gagal (Failed / Red):**  
-   Simulasi bug logika kalkulasi anggaran menyebabkan test gagal (`1 failed | 199 passed`). Pipeline CI/CD otomatis **dibatalkan (*aborted*)** dan memblokir deploy demi keamanan sistem produksi.  
-   👉 [Lihat Bukti Screenshot 1 (Failed/Red)](catatan_dan_video/screenshots_p11/screenshot_1_failed_red.png)
+### Bukti Pipeline CI/CD (GitHub Actions -> Auto Build -> Vercel Deploy):
+1. 📋 **Riwayat Eksekusi GitHub Actions:**  
+   Seluruh proses pengujian dan deployment otomatis tercatat pada tab Actions repositori GitHub.  
+   👉 [Screenshot 1 — Daftar Run GitHub Actions](catatan_dan_video/screenshots_p11/screenshot_1_github_actions_list.png)
 
-2. 🟢 **Simulasi Berhasil (Passed / Green):**  
-   Bug diperbaiki, seluruh **200 Unit Test lulus** (`200 passed`). Pipeline CI/CD mengizinkan proses build & deploy dilanjutkan.  
-   👉 [Lihat Bukti Screenshot 2 (Passed/Green)](catatan_dan_video/screenshots_p11/screenshot_2_passed_green.png)
+2. 🔴 **Simulasi Gagal (Failed / Red):**  
+   Simulasi kesalahan kalkulasi pada unit test membuat Job `1. Unit Test` gagal (**Failure**), sehingga `2. Auto Build` dan `3. Deploy` **otomatis dibatalkan (blocked)** demi menjaga keamanan aplikasi produksi.  
+   👉 [Screenshot 2 — GitHub Actions Failed & Blocked](catatan_dan_video/screenshots_p11/screenshot_2_github_actions_failed.png)
 
-3. 🚀 **Auto Build & Deploy:**  
-   Setelah test hijau, proses build artefak (`npm run build`) berhasil dibuat tanpa error (`0 errors`) dan siap live.  
-   👉 [Lihat Bukti Screenshot 3 (Auto Build)](catatan_dan_video/screenshots_p11/screenshot_3_build_live.png)
+3. 🟢 **Simulasi Berhasil (Passed / Green -> Auto Build -> Deploy):**  
+   Setelah test lulus **100%** (`203 passed`), pipeline otomatis menjalankan build penuh (`shared`, `api`, `web`) dan memicu **Vercel Deploy Hook**.  
+   👉 [Screenshot 3 — GitHub Actions Passed -> Build -> Deploy](catatan_dan_video/screenshots_p11/screenshot_3_github_actions_passed.png)
+
+4. 🚀 **Vercel Deployments (Ready via Deploy Hook & Live):**  
+   Deployment otomatis terpicu di dashboard Vercel untuk branch `main` (**Production**) dan `v1.0_dev` (**Preview**) hingga live di [`https://budcat.vercel.app/`](https://budcat.vercel.app/).  
+   👉 [Screenshot 4 — Vercel Deployments Ready](catatan_dan_video/screenshots_p11/screenshot_4_vercel_deployments.png)
 
